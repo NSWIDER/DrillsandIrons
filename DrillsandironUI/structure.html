@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Drawflow — Molecular Structure</title>
+  <script src="drawflow.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="src/drawflow.css" />
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    header { background: #263238; color: white; padding: 12px 20px; display: flex; align-items: center; gap: 20px; }
+    header h2 { margin: 0; font-size: 18px; font-weight: 500; }
+    header nav a { color: #b0bec5; text-decoration: none; font-size: 14px; }
+    header nav a.active { color: white; border-bottom: 2px solid #2196f3; padding-bottom: 4px; }
+    .wrapper { display: flex; height: calc(100vh - 50px); }
+    .palette {
+      width: 220px;
+      overflow-y: auto;
+      background: #fafafa;
+      border-right: 1px solid #e0e0e0;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    .palette h3 {
+      margin: 14px 0 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #888;
+      letter-spacing: 0.5px;
+    }
+    .palette h3:first-child { margin-top: 0; }
+    .palette .note {
+      font-size: 11px;
+      color: #888;
+      line-height: 1.4;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #e0e0e0;
+    }
+    .drag-element {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s;
+    }
+    .drag-element:hover { box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .drag-element:active { cursor: grabbing; }
+    .atom-chip {
+      width: 36px;
+      height: 36px;
+      line-height: 36px;
+      border-radius: 50%;
+      text-align: center;
+      font-weight: bold;
+      color: white;
+      margin-right: 10px;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .label { font-size: 13px; line-height: 1.2; }
+    .label small { color: #888; font-size: 11px; }
+
+    .chip-H  { background: #ff5252; }
+    .chip-O  { background: #2196f3; }
+    .chip-C  { background: #424242; }
+    .chip-N  { background: #7e57c2; }
+    .chip-S  { background: #fbc02d; color: #333; }
+    .chip-P  { background: #ff7043; }
+
+    #drawflow {
+      flex: 1;
+      position: relative;
+      background: #fff;
+      background-size: 25px 25px;
+      background-image:
+        linear-gradient(to right, #f1f1f1 1px, transparent 1px),
+        linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
+    }
+
+    /* Atoms rendered as round chips */
+    .drawflow .drawflow-node {
+      background: white;
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      width: 70px;
+      height: 70px;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .drawflow .drawflow-node .drawflow_content_node {
+      text-align: center;
+      width: 100%;
+    }
+    .drawflow .drawflow-node .symbol {
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      line-height: 1;
+    }
+    .drawflow .drawflow-node .valence {
+      font-size: 10px;
+      color: rgba(255,255,255,0.85);
+      margin-top: 2px;
+    }
+
+    .drawflow .drawflow-node.bond-H  { background: #ff5252; }
+    .drawflow .drawflow-node.bond-O  { background: #2196f3; }
+    .drawflow .drawflow-node.bond-C  { background: #424242; }
+    .drawflow .drawflow-node.bond-N  { background: #7e57c2; }
+    .drawflow .drawflow-node.bond-S  { background: #fbc02d; }
+    .drawflow .drawflow-node.bond-S .symbol, .drawflow .drawflow-node.bond-S .valence { color: #333; }
+    .drawflow .drawflow-node.bond-P  { background: #ff7043; }
+
+    .drawflow .drawflow-node.selected { box-shadow: 0 0 0 3px #2196f3, 0 2px 4px rgba(0,0,0,0.15); }
+
+    /* Bonds: thick gray lines, smaller circle anchors */
+    .drawflow .connection .main-path { stroke: #555; stroke-width: 4px; }
+    .drawflow .connection .main-path:hover { stroke: #2196f3; }
+    .drawflow .drawflow-node .input,
+    .drawflow .drawflow-node .output {
+      width: 10px;
+      height: 10px;
+      background: #555;
+      border: 1px solid white;
+    }
+    .drawflow .drawflow-node .input  { left: -12px; }
+    .drawflow .drawflow-node .output { right: -8px; }
+
+    .hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      pointer-events: none;
+      max-width: 400px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Drawflow — Molecular Structure</h2>
+    <nav>
+      <a href="reactions.html">Reactions</a>
+      &nbsp;|&nbsp;
+      <a href="structure.html" class="active">Structure</a>
+    </nav>
+  </header>
+  <div class="wrapper">
+    <div class="palette">
+      <h3>Atoms (valence)</h3>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="H">
+        <div class="atom-chip chip-H">H</div><div class="label"><b>Hydrogen</b><br><small>1 bond</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="O">
+        <div class="atom-chip chip-O">O</div><div class="label"><b>Oxygen</b><br><small>2 bonds</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="N">
+        <div class="atom-chip chip-N">N</div><div class="label"><b>Nitrogen</b><br><small>3 bonds</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="C">
+        <div class="atom-chip chip-C">C</div><div class="label"><b>Carbon</b><br><small>4 bonds</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="S">
+        <div class="atom-chip chip-S">S</div><div class="label"><b>Sulfur</b><br><small>2 bonds</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="P">
+        <div class="atom-chip chip-P">P</div><div class="label"><b>Phosphorus</b><br><small>3 bonds</small></div>
+      </div>
+
+      <div class="note">
+        Each atom has 1 incoming bond slot (left) and N outgoing bond slots (right), where N is its valence. Connect an outgoing slot to another atom's incoming slot to form a bond.
+      </div>
+    </div>
+
+    <div id="drawflow" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <div class="hint">Drawflow uses directed connections, so each bond is drawn as one arrow. Pre-loaded: methane (CH₄). Try drawing water (O + 2 H) or ammonia (N + 3 H).</div>
+    </div>
+  </div>
+
+  <script>
+    const editor = new Drawflow(document.getElementById('drawflow'));
+    editor.reroute = true;
+    editor.start();
+
+    // valence = max number of outgoing bonds
+    const ATOMS = {
+      H: { valence: 1 },
+      O: { valence: 2 },
+      N: { valence: 3 },
+      C: { valence: 4 },
+      S: { valence: 2 },
+      P: { valence: 3 },
+    };
+
+    function atomHtml(symbol) {
+      return '<div class="symbol">' + symbol + '</div>' +
+             '<div class="valence">v' + ATOMS[symbol].valence + '</div>';
+    }
+
+    function addAtom(symbol, x, y) {
+      return editor.addNode(
+        symbol, 1, ATOMS[symbol].valence, x, y,
+        'bond-' + symbol,
+        { symbol: symbol },
+        atomHtml(symbol)
+      );
+    }
+
+    function allowDrop(e) { e.preventDefault(); }
+    function drag(e) {
+      e.dataTransfer.setData('node', e.target.closest('.drag-element').getAttribute('data-node'));
+    }
+    function drop(e) {
+      e.preventDefault();
+      const symbol = e.dataTransfer.getData('node');
+      if (!ATOMS[symbol]) return;
+      const rect = editor.precanvas.getBoundingClientRect();
+      const px = (e.clientX - rect.x) / editor.zoom;
+      const py = (e.clientY - rect.y) / editor.zoom;
+      addAtom(symbol, px, py);
+    }
+
+    // Pre-loaded example: methane (CH₄) — one carbon bonded to four hydrogens
+    const c  = addAtom('C', 320, 220);
+    const h1 = addAtom('H', 140,  80);
+    const h2 = addAtom('H', 540,  80);
+    const h3 = addAtom('H', 140, 360);
+    const h4 = addAtom('H', 540, 360);
+    editor.addConnection(c, h1, 'output_1', 'input_1');
+    editor.addConnection(c, h2, 'output_2', 'input_1');
+    editor.addConnection(c, h3, 'output_3', 'input_1');
+    editor.addConnection(c, h4, 'output_4', 'input_1');
+  </script>
+</body>
+</html>

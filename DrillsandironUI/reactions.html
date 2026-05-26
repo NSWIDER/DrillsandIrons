@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Drawflow — Chemical Reactions</title>
+  <script src="drawflow.min.js"></script>
+  <link rel="stylesheet" type="text/css" href="src/drawflow.css" />
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    header { background: #263238; color: white; padding: 12px 20px; display: flex; align-items: center; gap: 20px; }
+    header h2 { margin: 0; font-size: 18px; font-weight: 500; }
+    header nav a { color: #b0bec5; text-decoration: none; font-size: 14px; }
+    header nav a.active { color: white; border-bottom: 2px solid #ff9800; padding-bottom: 4px; }
+    .wrapper { display: flex; height: calc(100vh - 50px); }
+
+    .palette {
+      width: 220px;
+      overflow-y: auto;
+      background: #fafafa;
+      border-right: 1px solid #e0e0e0;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    .palette h3 {
+      margin: 14px 0 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #888;
+      letter-spacing: 0.5px;
+    }
+    .palette h3:first-child { margin-top: 0; }
+    .drag-element {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s;
+    }
+    .drag-element:hover { box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .drag-element:active { cursor: grabbing; }
+    .drag-element .symbol {
+      width: 32px;
+      height: 32px;
+      line-height: 32px;
+      border-radius: 4px;
+      text-align: center;
+      font-weight: bold;
+      color: white;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+    .drag-element .label { font-size: 13px; line-height: 1.2; }
+    .drag-element .label small { color: #888; font-size: 11px; }
+
+    .sym-H  { background: #ff5252; }
+    .sym-O  { background: #2196f3; }
+    .sym-C  { background: #424242; }
+    .sym-N  { background: #7e57c2; }
+    .sym-Na { background: #ffb300; color: #333; }
+    .sym-Cl { background: #43a047; }
+    .sym-rx { background: #ff9800; }
+    .sym-pr { background: #4caf50; }
+
+    #drawflow {
+      flex: 1;
+      position: relative;
+      background: #fff;
+      background-size: 25px 25px;
+      background-image:
+        linear-gradient(to right, #f1f1f1 1px, transparent 1px),
+        linear-gradient(to bottom, #f1f1f1 1px, transparent 1px);
+    }
+
+    .drawflow .drawflow-node {
+      background: white;
+      border: 2px solid #333;
+      border-radius: 8px;
+      padding: 0;
+      min-width: 90px;
+      width: auto;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .drawflow .drawflow-node .drawflow_content_node { text-align: center; padding: 10px 14px; }
+    .drawflow .drawflow-node .formula { font-size: 22px; font-weight: bold; line-height: 1; }
+    .drawflow .drawflow-node .name { font-size: 11px; color: #888; margin-top: 4px; }
+
+    .drawflow .drawflow-node.atom-H  { border-color: #ff5252; }
+    .drawflow .drawflow-node.atom-O  { border-color: #2196f3; }
+    .drawflow .drawflow-node.atom-C  { border-color: #424242; }
+    .drawflow .drawflow-node.atom-N  { border-color: #7e57c2; }
+    .drawflow .drawflow-node.atom-Na { border-color: #ffb300; }
+    .drawflow .drawflow-node.atom-Cl { border-color: #43a047; }
+    .drawflow .drawflow-node.reaction { border-color: #ff9800; background: #fff8e1; }
+    .drawflow .drawflow-node.product  { border-color: #4caf50; background: #e8f5e9; }
+    .drawflow .drawflow-node.product .formula { color: #2e7d32; }
+
+    .drawflow .connection .main-path { stroke: #555; stroke-width: 3px; }
+    .drawflow .connection .main-path:hover { stroke: #ff9800; }
+
+    .hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Drawflow — Chemical Reactions</h2>
+    <nav>
+      <a href="reactions.html" class="active">Reactions</a>
+      &nbsp;|&nbsp;
+      <a href="structure.html">Structure</a>
+    </nav>
+  </header>
+  <div class="wrapper">
+    <div class="palette">
+      <h3>Elements</h3>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="H">
+        <div class="symbol sym-H">H</div><div class="label"><b>Hydrogen</b><br><small>1 e⁻</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="O">
+        <div class="symbol sym-O">O</div><div class="label"><b>Oxygen</b><br><small>8 e⁻</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="C">
+        <div class="symbol sym-C">C</div><div class="label"><b>Carbon</b><br><small>6 e⁻</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="N">
+        <div class="symbol sym-N">N</div><div class="label"><b>Nitrogen</b><br><small>7 e⁻</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="Na">
+        <div class="symbol sym-Na">Na</div><div class="label"><b>Sodium</b><br><small>11 e⁻</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="Cl">
+        <div class="symbol sym-Cl">Cl</div><div class="label"><b>Chlorine</b><br><small>17 e⁻</small></div>
+      </div>
+
+      <h3>Reaction parts</h3>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="reaction">
+        <div class="symbol sym-rx">→</div><div class="label"><b>Reaction</b><br><small>combines inputs</small></div>
+      </div>
+      <div class="drag-element" draggable="true" ondragstart="drag(event)" data-node="product">
+        <div class="symbol sym-pr">★</div><div class="label"><b>Product</b><br><small>editable formula</small></div>
+      </div>
+    </div>
+
+    <div id="drawflow" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <div class="hint">Drag elements from the left. Connect outputs → reaction inputs → product.</div>
+    </div>
+  </div>
+
+  <script>
+    const editor = new Drawflow(document.getElementById('drawflow'));
+    editor.reroute = true;
+    editor.start();
+
+    const ELEMENTS = {
+      H:  { name: 'Hydrogen',  electrons: 1 },
+      O:  { name: 'Oxygen',    electrons: 8 },
+      C:  { name: 'Carbon',    electrons: 6 },
+      N:  { name: 'Nitrogen',  electrons: 7 },
+      Na: { name: 'Sodium',    electrons: 11 },
+      Cl: { name: 'Chlorine',  electrons: 17 },
+    };
+
+    function elementHtml(symbol) {
+      const e = ELEMENTS[symbol];
+      return '<div class="formula">' + symbol + '</div><div class="name">' + e.name + '</div>';
+    }
+
+    function addElement(symbol, x, y) {
+      return editor.addNode(
+        symbol, 0, 1, x, y,
+        'atom-' + symbol,
+        { symbol: symbol },
+        elementHtml(symbol)
+      );
+    }
+    function addReaction(x, y) {
+      return editor.addNode(
+        'reaction', 4, 1, x, y,
+        'reaction',
+        {},
+        '<div class="formula">→</div><div class="name">yields</div>'
+      );
+    }
+    function addProduct(x, y, formula = 'Product') {
+      return editor.addNode(
+        'product', 1, 0, x, y,
+        'product',
+        { formula: formula },
+        '<div class="formula" contenteditable="true" df-formula>' + formula + '</div><div class="name">double-click to rename</div>'
+      );
+    }
+
+    function allowDrop(e) { e.preventDefault(); }
+    function drag(e) {
+      e.dataTransfer.setData('node', e.target.closest('.drag-element').getAttribute('data-node'));
+    }
+    function drop(e) {
+      e.preventDefault();
+      const name = e.dataTransfer.getData('node');
+      const rect = editor.precanvas.getBoundingClientRect();
+      const px = (e.clientX - rect.x) / editor.zoom;
+      const py = (e.clientY - rect.y) / editor.zoom;
+      if (ELEMENTS[name])           addElement(name, px, py);
+      else if (name === 'reaction') addReaction(px, py);
+      else if (name === 'product')  addProduct(px, py);
+    }
+
+    // Pre-loaded example: 2 H + O → H₂O
+    const h1 = addElement('H', 60, 80);
+    const h2 = addElement('H', 60, 200);
+    const o1 = addElement('O', 60, 320);
+    const rx = addReaction(290, 180);
+    const pr = addProduct(540, 200, 'H₂O');
+    editor.addConnection(h1, rx, 'output_1', 'input_1');
+    editor.addConnection(h2, rx, 'output_1', 'input_2');
+    editor.addConnection(o1, rx, 'output_1', 'input_3');
+    editor.addConnection(rx, pr, 'output_1', 'input_1');
+  </script>
+</body>
+</html>
