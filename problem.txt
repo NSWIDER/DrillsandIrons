@@ -1,0 +1,49 @@
+I want to connect the DrillsandironUI to the DrillsandironAPI in order to allow
+a user to save/retrieve their diagrams on the http server.
+The diagram itself will be stored in as json 
+the metadata for the diagram will be stored in a different json file, next to the diagram json file, with the same name with the prefix _
+and look like this _(GUID).json
+this metadata file, _(GUID).json,  will contain userName, diagramName, type and guid.
+The UI will run on localhost:8080/ui
+The API server will use Express with @apollo/server middleware, serving static UI files from /ui and the GraphQL endpoint at /api.
+There will be no security on the API at this time and it will run on localhost:8080/api.
+the address will be hardoded to localhost at this time.
+This functionality should be available on all three pages index, structure and reactions.
+The user will be identified by entering their name in a new text box on the titlebar 
+of all three pages, index, structure and reactions.
+The header of these pages will include a User Name text box,
+a drop down list of saved diagrams, a diagram name text box,
+as well as a load, save, and new button
+the flow will go like this.
+The user types in their name and hits return
+a list of available diagrams populates in the list queried by user and page
+the list show the display name of the document.  
+It shows all diagrams in the users folder for the page they are on.
+the user selects a diagram and hits load
+then the diagram is loaded on the page
+the user makes changes to the diagram then hits save.
+the user can select new button at any time and a new blank diagram will open.
+After the user enters their name the UI will query the API and look for any diagrams
+of on the current page the user has saved. If the username is cleared the list clears, and the diagram empties.
+If any diagrams are found the user should be able to select one to view and edit by selecting the display name they had in the display name text box when they saved the diagram.
+Diagrams will be found in the root of the API with the following folder structure
+storage/userName/pageName/(guid).json where each saved folder will have a corresponging json file
+if no files are found the user will have the option to save the diagram that is on the screen with a 
+save button accompanied by a Diagram Name text box.  
+when a user clicks the new button the current canvas will clear.
+new diagrams will have "New Diagram" in the diagram name text box.
+diagrams that the user opened from the json file on the server will have the diagram name displayed in the text box.
+When a new diagram is saved a GUID will be generated server side using any node GUID library, that will identify the document
+and the json file corresponding to that diagram will have that GUID as the name with the json file extention.
+The graphql mutation endpoint will have the following schema
+GUID (optional), userName, diagramName, diagram (JSON type), type (page name)
+There will be one mutation.
+The mutation will return the GUID of a new diagram or the GUID sent in of an existing diagram.
+The mutation of a new diagram will be the same as an update except it will not contain a GUID.
+it will also have two queries one that takes in userName and pageName and returns the list of available diagrams
+the other query will take in a GUID and return the diagram specified.
+type name will be diagram
+query names will be diagram and diagrams
+mutation name will be diagram.
+the page name will correspond to the html page the diagram was generated on.
+user name does not persist across pages.

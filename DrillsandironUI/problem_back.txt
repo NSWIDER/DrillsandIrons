@@ -1,0 +1,23 @@
+Create a node.js, graphql apollo  backend on port 8081, to this website.
+place this website in a folder called UI
+place the new website in a folder called api
+The graphql site will be split off into another project later.
+The grapql schema will be five fields, GUID (GUID type), type(pageName), name (userName), diagramName, and Diagram (JSON type), and CRUD operations.
+PageName should be determined by parsing the name of the html file.
+Add to the header a title bar that allows The user, identified by the user typing his name in a text box, to Create,Save,Retrieve and Delete diagrams from the existing UI on index, structure and reactions pages.
+The header should read
+UserName with a button send.  After the user clicks send then a list of diagrams should appear to the right of the send button.
+After a diagram is selected there should be a load button.
+After the load button is clicked there should be a delete and save button.
+After the userName is entered and send is clicked there should always be a new button to start a new blank diagram.
+The entire diagram should be serialized as json and sent to the server using a GUID as an identifier.  
+The GUID should be generated on the graphql server.
+There should be a retrieve endpoint.  If the id is empty is should retrieve all the users diagram names and ids so they can choose to open one of those or create a new diagram.  
+If an id is sent to the retrieve end point it should retrieve that diagram.
+The diagram should be stored as a json object. 
+The create and save should have the same endpoint, creating a new entry if the primary key is empty.
+delete should have its own endpoint.  
+Use a json file per diagram in a folder named with the users identifier on the web server for now.
+The root storage folder structure should start with a folder named storage and look like this /storage/pageName (index, structure or reactions)/userName
+on the UI the user should be able to set the diagram name and save/delete the diagrams.
+the user should be able to see a list of their saved diagrams and choose one to display on the screen and work on.

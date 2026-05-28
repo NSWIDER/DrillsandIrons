@@ -1,0 +1,19 @@
+{
+  "name": "da-training-project-tests",
+  "version": "1.0.0",
+  "description": "Test suite for DrillsandIrons project",
+  "scripts": {
+    "test": "jest --verbose --forceExit --detectOpenHandles",
+    "test:api": "jest --verbose --forceExit --detectOpenHandles --testPathPattern=api",
+    "test:ui": "jest --verbose --forceExit --detectOpenHandles --testPathPattern=ui",
+    "test:interactions": "jest --verbose --forceExit --detectOpenHandles --testPathPattern=ui-interactions"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "@jest/globals": "^29.7.0",
+    "supertest": "^6.3.3",
+    "node-fetch": "^2.7.0",
+    "jsdom": "^24.0.0",
+    "fs-extra": "^11.2.0"
+  }
+}
